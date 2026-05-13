@@ -6,6 +6,7 @@ import {
     FileImageIcon, FileSvgIcon, FileDxfIcon, EyeIcon, EyeSlashIcon, PencilIcon
 } from './icons';
 import type { DesignOptions } from '../types';
+import ImageTracer from 'imagetracerjs';
 
 interface Point { x: number; y: number; }
 interface ViewTransform { scale: number; offset: Point; }
@@ -547,9 +548,9 @@ export const ImageEditor: React.FC<ImageEditorProps> = ({ src, options, isLoadin
         link.href = tempCanvas.toDataURL('image/png');
         link.download = getFileName('png');
     } else if (format === 'svg') {
-        const pngDataUrl = tempCanvas.toDataURL('image/png');
-        const svgContent = `<svg width="${tempCanvas.width}" height="${tempCanvas.height}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="${pngDataUrl}" width="${tempCanvas.width}" height="${tempCanvas.height}"/></svg>`;
-        const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+        const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+        const svgString = ImageTracer.imagedataToSVG(imageData, { ltres: 1, qtres: 1, strokewidth: 0, linefilter: false, viewbox: true, colorsampling: 0, numberofcolors: 2 });
+        const blob = new Blob([svgString], { type: 'image/svg+xml' });
         link.href = URL.createObjectURL(blob);
         link.download = getFileName('svg');
     } else if (format === 'dxf') {
@@ -629,9 +630,9 @@ export const ImageEditor: React.FC<ImageEditorProps> = ({ src, options, isLoadin
     const getFileName = (ext: string) => `cnc-design-${options.material.toLowerCase()}-${options.designType.toLowerCase().replace(' ', '-')}.${ext}`;
 
     if (format === 'svg') {
-        const pngDataUrl = tempCanvas.toDataURL('image/png');
-        const svgContent = `<svg width="${tempCanvas.width}" height="${tempCanvas.height}" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="${pngDataUrl}" width="${tempCanvas.width}" height="${tempCanvas.height}"/></svg>`;
-        const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+        const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+        const svgString = ImageTracer.imagedataToSVG(imageData, { ltres: 1, qtres: 1, strokewidth: 0, linefilter: false, viewbox: true, colorsampling: 0, numberofcolors: is3DDesign ? options.depthLayers + 1 : 2 });
+        const blob = new Blob([svgString], { type: 'image/svg+xml' });
         link.href = URL.createObjectURL(blob);
         link.download = getFileName('svg');
     } else if (format === 'dxf') {
